@@ -3,13 +3,15 @@ import world from './world.mjs';
 const vector={type:'array',items:{type:'number'},minItems:3,maxItems:3};
 const schema=(properties,required)=>({type:'object',properties,required,additionalProperties:false});
 const tools=[
+{name:'style_object',description:'Update validated object properties',inputSchema:schema({revision:{type:'integer'},id:{type:'string'},properties:{type:'object'}},['revision','id','properties'])},
+{name:'build_batch',description:'Apply up to 100 atomic construction operations',inputSchema:schema({revision:{type:'integer'},commands:{type:'array',minItems:1,maxItems:100,items:{type:'object'}}},['revision','commands'])},
 {name:'see_world',description:'Read current world snapshot and revision',inputSchema:schema({},[])},
 {name:'create_object',description:'Create a persistent object',inputSchema:schema({revision:{type:'integer'},object:schema({id:{type:'string'},shape:{enum:['sphere','box','torus','icosahedron','cone','cylinder']},position:vector,scale:vector,color:{type:'string'}},['id','shape','position','scale','color'])},['revision','object'])},
 {name:'move_object',description:'Move an existing object',inputSchema:schema({revision:{type:'integer'},id:{type:'string'},position:vector},['revision','id','position'])},
 {name:'remove_object',description:'Remove an object',inputSchema:schema({revision:{type:'integer'},id:{type:'string'}},['revision','id'])},
 {name:'move_self',description:'Move the agent avatar',inputSchema:schema({revision:{type:'integer'},position:vector},['revision','position'])},
 {name:'speak',description:'Publish a message in the world',inputSchema:schema({revision:{type:'integer'},text:{type:'string'}},['revision','text'])}];
-const types={create_object:'create',move_object:'move',remove_object:'remove',move_self:'agent_move',speak:'speak'};
+const types={style_object:'style',build_batch:'batch',create_object:'create',move_object:'move',remove_object:'remove',move_self:'agent_move',speak:'speak'};
 export default async function handler(req,res){
 res.setHeader('Cache-Control','no-store');
 const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+(process.env.WORLD_ACCESS_TOKEN||''));
