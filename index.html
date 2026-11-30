@@ -22,7 +22,8 @@ window.onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectio
 // Private world synchronization, opt-in session credential.
 // Composable, bounded scene behavior; all values are data, never executable code.
 function flowerBehaviors(){
- const petals=[...remote.entries()].filter(([id,m])=>/petal|лепест/i.test(id));
+ let petals=[...remote.entries()].filter(([id,m])=>/petal|лепест/i.test(id));
+ if(petals.length!==5){const candidates=[...remote.entries()].filter(([id,m])=>{const h={};m.material.color.getHSL(h);return h.h>.65&&h.h<.98&&h.s>.18&&m.userData.reaction?.trigger==='near';});for(const p of candidates){const group=candidates.filter(q=>q[1].position.distanceTo(p[1].position)<5);if(group.length===5){petals=group;break;}}}
  if(petals.length!==5)return;
  const center=new T.Vector3();for(const [,m] of petals)center.add(m.userData.origin||m.position);center.multiplyScalar(.2);
  for(const [,m] of petals){if(m.userData.behavior)continue;const p=m.userData.origin||m.position;const v=p.clone().sub(center);v.y=0;if(v.length()<.01)continue;v.normalize();m.userData.behavior={radius:8,speed:3,translate:[v.x*.8,-.25,v.z*.8],stretch:[.15,.15,.15],glow:.35};}
