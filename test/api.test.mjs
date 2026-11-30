@@ -25,7 +25,7 @@ test('authenticated API read, write, stale revision and storage conflict',async(
  const sent=await request('POST',{type:'player_speak',revision:0,text:'fixture',position:[1,2,3]});
  assert.equal(sent.status,200);assert.equal(sent.data.revision,1);assert.equal(writes,1);
  assert.equal((await request('GET')).data.messages[0].text,'fixture');
- assert.equal((await request('POST',{type:'speak',revision:0,text:'stale'})).status,400);
+ assert.equal((await request('POST',{type:'speak',revision:0,text:'stale'})).status,409);
  conflict=true;assert.equal((await request('POST',{type:'speak',revision:1,text:'conflict'})).status,409);assert.equal(writes,1);
  }finally{globalThis.fetch=original;for(const [k,v] of [['WORLD_ACCESS_TOKEN',oldA],['WORLD_GITHUB_TOKEN',oldG]])if(v===undefined)delete process.env[k];else process.env[k]=v;}
 });
