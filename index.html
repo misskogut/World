@@ -26,7 +26,7 @@ function applyBehavior(m,t,dt){
  const base=m.userData.origin;if(!base)return;
  const d=base.distanceTo(camera.position),radius=clampLive(b.radius,5,.1,100);
  const target=b.trigger==='tap'?Number((m.userData.activeUntil||0)>t):b.trigger==='always'?1:Math.max(0,1-d/radius);
- const a=m.userData.amount=T.MathUtils.lerp(m.userData.amount||0,target,1-Math.exp(-dt*clampLive(b.speed,4,.1,30)));
+ const a=m.userData.amount=T.MathUtils.lerp(m.userData.amount||0,target,1-Math.exp(-dt*clampLive(b.speed,4,.1,30)));m.userData.amount=a;
  const vec=(v)=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?new T.Vector3(...v.map(n=>T.MathUtils.clamp(n,-50,50))):new T.Vector3();
  m.position.copy(base).addScaledVector(vec(b.translate),a);
  const force=clampLive(b.force,0,-20,20),dir=camera.position.clone().sub(base);if(dir.lengthSq()>0.0001)m.position.addScaledVector(dir.normalize(),force*a);
