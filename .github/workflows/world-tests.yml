@@ -12,6 +12,11 @@ jobs:
           node-version: '22'
       - run: node --test test/*.test.mjs
       - run: node --check api/world.mjs && node --check api/mcp.mjs
+      - run: node --check api/health.mjs
+      - name: Check browser module syntax
+        run: |
+          python -c 'import re,pathlib; s=pathlib.Path("index.html").read_text(); pathlib.Path("/tmp/world-browser.mjs").write_text(re.search(r"<script type=\"module\">(.*?)</script>",s,re.S).group(1))'
+          node --check /tmp/world-browser.mjs
   smoke:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
