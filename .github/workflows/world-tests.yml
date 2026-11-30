@@ -48,17 +48,18 @@ jobs:
             const page=await browser.newPage();
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            let state={revision:0,objects:[],agent:{position:[0,2.1,0]},messages:[]};
+            let state={revision:0,objects:[],agent:{position:[0,2.1,0]},messages:[]}; let attempts=0;
             await page.route('**/api/world',async route=>{
               const req=route.request();
               assert.equal(req.headers().authorization,'Bearer fixture-token');
               if(req.method()==='POST'){
                 const cmd=req.postDataJSON();
                 assert.equal(cmd.type,'player_speak');
+                if(++attempts===1){state={...state,revision:1};await route.fulfill({status:409,json:{error:'Revision conflict'}});return;}
                 assert.equal(cmd.revision,state.revision);
                 assert.equal(cmd.text,'fixture message');
                 assert.equal(cmd.position.length,3);
-                state={...state,revision:1,messages:[{role:'player',text:cmd.text,at:1},{role:'agent',text:'fixture reply',at:2}]};
+                state={...state,revision:2,messages:[{role:'player',text:cmd.text,at:1},{role:'agent',text:'fixture reply',at:2}]};
               }
               await route.fulfill({json:state});
             });
@@ -71,7 +72,7 @@ jobs:
             await page.getByText('Диалог',{exact:true}).click();
             assert.match(await page.locator('details').innerText(),/fixture message/);
             assert.match(await page.locator('details').innerText(),/fixture reply/);
-            assert.equal(state.revision,1);
+            assert.equal(state.revision,2); assert.equal(attempts,2);
             await page.locator('canvas').waitFor();
             await page.keyboard.down('w');
             await page.waitForTimeout(500);
