@@ -77,7 +77,8 @@ jobs:
             await page.keyboard.down('w');
             await page.waitForTimeout(500);
             await page.keyboard.up('w');
-            await page.locator('#act').click();
+            assert.equal(await page.locator('#act').count(),0);
+            await page.locator('canvas').click({position:{x:640,y:360}});
             await page.waitForTimeout(500);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
