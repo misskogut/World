@@ -22,5 +22,10 @@ async function sync(){if(!token||busy||document.hidden)return;busy=true;try{cons
 let voiceEnabled=false,lastSpoken=null;
 const voice=document.createElement('button');voice.textContent='Голос: выкл';voice.style.cssText='position:absolute;right:16px;top:72px';document.body.append(voice);
 voice.onclick=()=>{if(!('speechSynthesis' in window)){voice.textContent='Голос недоступен';return}voiceEnabled=!voiceEnabled;voice.textContent=voiceEnabled?'Голос: вкл':'Голос: выкл';if(!voiceEnabled)speechSynthesis.cancel();else{const u=new SpeechSynthesisUtterance('Голос подключён');u.lang='ru-RU';speechSynthesis.speak(u)}};
+const mic=document.createElement('button');mic.textContent='Микрофон';mic.style.cssText='position:absolute;right:16px;top:128px';document.body.append(mic);
+const draft=document.createElement('input');draft.placeholder='Сообщение для Джарвиса';draft.style.cssText='position:absolute;left:16px;top:85px;width:min(55%,300px);padding:12px;border-radius:10px;background:#211b3a;color:white;border:1px solid #7966ad;touch-action:auto';document.body.append(draft);
+draft.addEventListener('keydown',e=>e.stopPropagation());draft.addEventListener('keyup',e=>e.stopPropagation());draft.addEventListener('focus',()=>keys.clear());
+let recognition=null;
+mic.onclick=()=>{if(recognition){recognition.stop();return}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){mic.textContent='Вводи текст';draft.focus();return}const rec=new R();recognition=rec;rec.lang='ru-RU';rec.interimResults=false;rec.onresult=e=>{draft.value+=(draft.value?' ':'')+e.results[0][0].transcript};rec.onend=()=>{recognition=null;mic.textContent='Микрофон'};rec.onerror=()=>{mic.textContent='Ошибка микрофона'};try{rec.start();mic.textContent='Стоп'}catch{recognition=null;mic.textContent='Вводи текст'}};
 setInterval(sync,5000);sync();
 </script></html>
