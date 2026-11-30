@@ -4,3 +4,6 @@ test('create and move without mutating original',()=>{const a=initialWorld();con
 test('reject stale revision',()=>assert.throws(()=>applyCommand(initialWorld(),{type:'speak',revision:1,text:'hi'})));
 test('reject invalid object',()=>assert.throws(()=>applyCommand(initialWorld(),{type:'create',revision:0,object:{...object,scale:[0,1,1]}})));
 test('agent and messages',()=>{let s=applyCommand(initialWorld(),{type:'agent_move',revision:0,position:[1,2,3]});s=applyCommand(s,{type:'speak',revision:1,text:'hello'});assert.equal(s.messages[0].text,'hello');assert.deepEqual(s.agent.position,[1,2,3])});
+
+test('player inbox and agent reply preserve roles and coordinates',()=>{const a=initialWorld();const b=applyCommand(a,{type:'player_speak',revision:0,text:'hello',position:[2,1.7,4]});const c=applyCommand(b,{type:'speak',revision:1,text:'reply'});assert.deepEqual(c.messages.map(m=>m.role),['player','agent']);assert.deepEqual(c.player.position,[2,1.7,4]);assert.equal(c.revision,2);assert.equal(a.messages.length,0)});
+test('reject invalid player coordinates and empty messages',()=>{for(const cmd of [{text:'hi',position:[Infinity,0,0]},{text:' ',position:[0,0,0]}])assert.throws(()=>applyCommand(initialWorld(),{type:'player_speak',revision:0,...cmd}))});
