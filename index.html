@@ -1,22 +1,22 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WORLD 000</title><style>*{box-sizing:border-box}body{margin:0;background:#080713;color:#eee;font:15px system-ui;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}canvas{display:block;touch-action:none}#msg{pointer-events:none}header{position:absolute;top:20px;left:20px;pointer-events:none;letter-spacing:3px}#msg{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);width:min(90%,420px);text-align:center;background:#171329dd;padding:16px;border-radius:16px}#controls{position:absolute;bottom:20px;left:20px;display:grid;grid-template-columns:repeat(3,48px);gap:6px}button{background:#211b3a;color:white;border:1px solid #7966ad;border-radius:12px;padding:12px;font:inherit;touch-action:none}#act{position:absolute;right:20px;bottom:30px}small{letter-spacing:0;color:#b5a9d4}</style><header>WORLD · 000<br><small>WASD / стрелки · веди пальцем или курсором для обзора · тап по предмету</small></header><div id="msg">Добро пожаловать. Исследуй пространство.</div><div id="controls"><span></span><button data-k="w">↑</button><span></span><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button></div><script type="module">
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WORLD 000</title><style>*{box-sizing:border-box}body{margin:0;background:#080713;color:#eee;font:15px system-ui;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}canvas{display:block;touch-action:none}#msg{pointer-events:none}header{position:absolute;top:20px;left:20px;pointer-events:none;letter-spacing:3px}#msg{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);width:min(90%,420px);text-align:center;background:#171329dd;padding:16px;border-radius:16px}#controls{position:absolute;bottom:20px;left:20px;display:grid;grid-template-columns:repeat(3,48px);gap:6px}button{background:#211b3a;color:white;border:1px solid #7966ad;border-radius:12px;padding:12px;font:inherit;touch-action:none}#act{position:absolute;right:20px;bottom:30px}small{letter-spacing:0;color:#b5a9d4}</style><header>WORLD · 000<br><small>WASD / стрелки · веди пальцем или курсором для обзора · тап по предмету</small></header><div id="msg">Добро пожаловать. Исследуй пространство.</div><div id="controls"><span></span><button data-k="w">↑</button><span></span><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button></div><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-const scene=new T.Scene();scene.background=new T.Color(0x080713);scene.fog=new T.FogExp2(0x080713,.025);
+const scene=new T.Scene();scene.background=new T.Color(0x687a91);scene.fog=new T.FogExp2(0x687a91,.012);
 const camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);camera.position.set(0,1.7,9);camera.rotation.order='YXZ';try{const p=JSON.parse(localStorage.getItem('world-camera-v1'));if(p&&Array.isArray(p.position)&&p.position.length===3&&p.position.every(Number.isFinite)&&Array.isArray(p.rotation)&&p.rotation.length===2&&p.rotation.every(Number.isFinite)){camera.position.fromArray(p.position);camera.rotation.set(p.rotation[0],p.rotation[1],0,'YXZ')}}catch{};const saveCamera=()=>{try{localStorage.setItem('world-camera-v1',JSON.stringify({position:camera.position.toArray(),rotation:[camera.rotation.x,camera.rotation.y]}))}catch{}};window.addEventListener('pagehide',saveCamera);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCamera()});setInterval(saveCamera,1000);
-const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.35:1.7));document.body.prepend(renderer.domElement);
-scene.add(new T.HemisphereLight(0xc8baff,0x292038,2));const light=new T.PointLight(0x9b76ff,45,40);light.position.set(0,5,0);scene.add(light);
-const floor=new T.Mesh(new T.PlaneGeometry(300,300),new T.MeshStandardMaterial({color:0x121020,roughness:.75}));floor.rotation.x=-Math.PI/2;scene.add(floor);scene.add(new T.GridHelper(300,150,0x49366b,0x201b32));
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.35:1.7));document.body.prepend(renderer.domElement);
+scene.add(new T.HemisphereLight(0xe5ecff,0x73604c,2.4));const sun=new T.DirectionalLight(0xffe6c4,2.4);sun.position.set(-80,110,60);scene.add(sun);const light=new T.PointLight(0x9b76ff,45,40);light.position.set(0,5,0);scene.add(light);
+const floor=new T.Mesh(new T.PlaneGeometry(300,300),new T.MeshStandardMaterial({color:0x677769,roughness:.95}));floor.rotation.x=-Math.PI/2;scene.add(floor);const gridHelper=new T.GridHelper(300,150,0x667769,0x667769);gridHelper.visible=false;scene.add(gridHelper);
 const stars=new Float32Array(3000);for(let i=0;i<stars.length;i+=3){stars[i]=(Math.random()-.5)*240;stars[i+1]=Math.random()*100+4;stars[i+2]=(Math.random()-.5)*240}const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(stars,3));scene.add(new T.Points(sg,new T.PointsMaterial({color:0xbca9ff,size:.12})));
 const agent=new T.Group();agent.position.set(0,2.1,0);scene.add(agent);const core=new T.Mesh(new T.IcosahedronGeometry(.65,3),new T.MeshStandardMaterial({color:0xb49aff,emissive:0x6340c7,emissiveIntensity:1.5,metalness:.5,roughness:.25}));agent.add(core);for(let i=0;i<3;i++){const r=new T.Mesh(new T.TorusGeometry(1+i*.15,.018,8,100),new T.MeshBasicMaterial({color:0xc9b7ff}));r.rotation.set(i*.8,.6+i,0);agent.add(r)}
 const objects=[];const messages=['Первый свет.','У пространства нет заданного конца.','Здесь ещё многое предстоит создать.'];for(let i=0;i<3;i++){const m=new T.Mesh(new T.IcosahedronGeometry(.65,0),new T.MeshStandardMaterial({color:[0xffc68a,0x79e5db,0xe1aaff][i],emissive:[0x663311,0x125544,0x552277][i],metalness:.7,roughness:.2}));m.position.set(Math.sin(i*2.1)*6,1.4,-4+Math.cos(i*2.1)*6);scene.add(m);objects.push(m)}
-const keys=new Set();const map={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};window.onkeydown=e=>{if(!memoryOverlay.hidden||!atlas.hidden)return;keys.add(map[e.key]||e.key.toLowerCase());if(e.key==='e')interact()};window.onkeyup=e=>keys.delete(map[e.key]||e.key.toLowerCase());window.onblur=()=>keys.clear();document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.k)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.k)});
+const keys=new Set();const map={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};window.onkeydown=e=>{if(!memoryOverlay.hidden||!atlas.hidden||!appearanceOverlay.hidden)return;keys.add(map[e.key]||e.key.toLowerCase());if(e.key==='e')interact()};window.onkeyup=e=>keys.delete(map[e.key]||e.key.toLowerCase());window.onblur=()=>keys.clear();document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.k)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.k)});
 const ray=new T.Raycaster(),pointer=new T.Vector2();let drag=null;
 let lookFree=false;
 const wrapYaw=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function manualLook(dx,dy=0){if(dx||dy)lookFree=true;camera.rotation.set(T.MathUtils.clamp(camera.rotation.x+dy,-Math.PI/2+.015,Math.PI/2-.015),camera.rotation.y+dx,0,'YXZ');}
 window.addEventListener('blur',()=>{drag=null});document.addEventListener('visibilitychange',()=>{if(document.hidden)drag=null});
-function activate(target){if(remoteHas(target)){if(target.userData.recordId&&Object.hasOwn(memoryRecords,target.userData.recordId)){openMemory(target.userData.recordId);return;}if(target.userData.memory){document.querySelector('#msg').textContent=(target.userData.label||'')+' · '+target.userData.memory;target.userData.tapUntil=clock.elapsedTime+1.2;target.userData.activeUntil=clock.elapsedTime+2;return;}const portal=target.userData.portal;if(Array.isArray(portal)&&portal.length===3&&portal.every(Number.isFinite)){camera.position.fromArray(portal);camera.rotation.set(0,0,0);keys.clear();document.querySelector('#msg').textContent='Переход выполнен';return;}target.userData.activeUntil=clock.elapsedTime+2;target.userData.tapUntil=clock.elapsedTime+1.2;document.querySelector('#msg').textContent='Предмет активирован';const l=target.userData.link;if(l){const dest=remote.get(l.target);if(dest)dest.userData.linkEffect={effect:l.effect,until:clock.elapsedTime+l.duration}}return}const i=objects.indexOf(target);if(i>=0)document.querySelector('#msg').textContent=messages[i];else document.querySelector('#msg').textContent='Джарвис · я здесь.'}
+function activate(target){if(remoteHas(target)){if(target.userData.assetType){openObjectAppearance(target);return;}if(target.userData.recordId&&Object.hasOwn(memoryRecords,target.userData.recordId)){openMemory(target.userData.recordId);return;}if(target.userData.memory){document.querySelector('#msg').textContent=(target.userData.label||'')+' · '+target.userData.memory;target.userData.tapUntil=clock.elapsedTime+1.2;target.userData.activeUntil=clock.elapsedTime+2;return;}const portal=target.userData.portal;if(Array.isArray(portal)&&portal.length===3&&portal.every(Number.isFinite)){camera.position.fromArray(portal);camera.rotation.set(0,0,0);keys.clear();document.querySelector('#msg').textContent='Переход выполнен';return;}target.userData.activeUntil=clock.elapsedTime+2;target.userData.tapUntil=clock.elapsedTime+1.2;document.querySelector('#msg').textContent='Предмет активирован';const l=target.userData.link;if(l){const dest=remote.get(l.target);if(dest)dest.userData.linkEffect={effect:l.effect,until:clock.elapsedTime+l.duration}}return}const i=objects.indexOf(target);if(i>=0)document.querySelector('#msg').textContent=messages[i];else document.querySelector('#msg').textContent='Джарвис · я здесь.'}
 function remoteHas(target){return [...remote.values()].includes(target)}
-function pick(x,y){const b=renderer.domElement.getBoundingClientRect();pointer.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects([...remote.values(),...objects,agent,floor],true)[0];let m=hit?.object;if(!m||m===floor){let best=Infinity;for(const candidate of remote.values()){if(!candidate.userData.link&&!candidate.userData.reaction&&!candidate.userData.portal&&!candidate.userData.recordId)continue;const center=candidate.getWorldPosition(new T.Vector3());const projected=center.clone().project(camera);if(projected.z< -1||projected.z>1)continue;const d=Math.hypot((projected.x-pointer.x)*b.width/2,(projected.y-pointer.y)*b.height/2);if(d<Math.max(28,Math.min(100, b.height*0.65*candidate.scale.length()/Math.max(1,center.distanceTo(camera.position))))&&d<best){best=d;m=candidate}}}if(!m||m===floor)return;if(m.parent===agent)m=agent;activate(m)}
+function pick(x,y){const b=renderer.domElement.getBoundingClientRect();pointer.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects([...remote.values(),...visualRoots(),...objects,agent,floor],true).find(h=>!h.object.userData.hiddenProxy);let m=hit?.object;while(m&&!remoteHas(m)&&m.parent&&m.parent!==scene&&m.parent!==agent&&m.userData.ownerId===undefined)m=m.parent;if(m?.userData.ownerId)m=remote.get(m.userData.ownerId)||m;if(!m||m===floor){let best=Infinity;for(const candidate of remote.values()){if(!candidate.userData.link&&!candidate.userData.reaction&&!candidate.userData.portal&&!candidate.userData.recordId)continue;const center=candidate.getWorldPosition(new T.Vector3());const projected=center.clone().project(camera);if(projected.z< -1||projected.z>1)continue;const d=Math.hypot((projected.x-pointer.x)*b.width/2,(projected.y-pointer.y)*b.height/2);if(d<Math.max(28,Math.min(100, b.height*0.65*candidate.scale.length()/Math.max(1,center.distanceTo(camera.position))))&&d<best){best=d;m=candidate}}}if(!m||m===floor)return;if(m.parent===agent)m=agent;activate(m)}
 
 const view=renderer.domElement;let edgeTurn=0;
 function resetLook(){drag=null;edgeTurn=0}
@@ -29,13 +29,19 @@ window.addEventListener('touchmove',e=>{if(drag?.kind!=='touch')return;const t=f
 window.addEventListener('touchend',e=>{if(drag?.kind!=='touch')return;const t=findTouch(e.changedTouches,drag.id);if(t){if(e.cancelable)e.preventDefault();endLook(t.clientX,t.clientY)}},{passive:false,capture:true});
 window.addEventListener('touchcancel',e=>{if(drag?.kind==='touch'&&(findTouch(e.changedTouches,drag.id)||!findTouch(e.touches,drag.id)))resetLook()},{capture:true});
 view.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;startLook(e.pointerId,e.clientX,e.clientY,'mouse');try{view.setPointerCapture(e.pointerId)}catch{}});
-window.addEventListener('pointermove',e=>{if(drag?.kind==='mouse'&&drag.id===e.pointerId)moveLook(e.clientX,e.clientY)});
+let mouseLast=null;
+window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(drag?.kind==='mouse'&&drag.id===e.pointerId){moveLook(e.clientX,e.clientY);mouseLast=[e.clientX,e.clientY];return}if(document.pointerLockElement===view||e.buttons||!memoryOverlay.hidden||!atlas.hidden||!appearanceOverlay.hidden||e.target!==view){mouseLast=null;return}if(mouseLast){const dx=e.clientX-mouseLast[0],dy=e.clientY-mouseLast[1];manualLook(-dx*.004,-dy*.003)}mouseLast=[e.clientX,e.clientY]});
+view.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')mouseLast=[e.clientX,e.clientY]});view.addEventListener('pointerleave',()=>{mouseLast=null});
+view.addEventListener('dblclick',e=>{if(e.pointerType==='touch'||!view.requestPointerLock)return;try{const p=view.requestPointerLock();p?.catch?.(()=>{})}catch{}});
+document.addEventListener('pointerlockchange',()=>{mouseLast=null;resetLook()});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===view&&appearanceOverlay.hidden&&memoryOverlay.hidden&&atlas.hidden)manualLook(-e.movementX*.003,-e.movementY*.003)});
+
 window.addEventListener('pointerup',e=>{if(drag?.kind==='mouse'&&drag.id===e.pointerId)endLook(e.clientX,e.clientY)});
 window.addEventListener('pointercancel',e=>{if(drag?.kind==='mouse'&&drag.id===e.pointerId)resetLook()});
 view.addEventListener('lostpointercapture',e=>{if(drag?.kind==='mouse'&&drag.id===e.pointerId)resetLook()});
 window.addEventListener('blur',resetLook);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetLook()});
 function interact(){const b=renderer.domElement.getBoundingClientRect();pick(b.left+b.width/2,b.top+b.height/2)}
-window.onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};const live={width:.28,color:'#8ceaff',opacity:.85,enabled:true,waveSpeed:2.2,waveResponse:2.2,fog:.025};const clampLive=(v,d,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;function applyLive(p={}){live.width=clampLive(p.width,.28,.02,4);live.opacity=clampLive(p.opacity,.85,0,1);live.waveSpeed=clampLive(p.waveSpeed,2.2,0,20);live.waveResponse=clampLive(p.waveResponse,2.2,0,10);live.fog=clampLive(p.fog,.025,0,.2);live.color=/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#8ceaff';live.enabled=p.enabled!==false;trailRibbon.visible=trailLine.visible=live.enabled;for(const m of [trailRibbon,trailLine]){m.material.color.set(live.color);m.material.opacity=live.opacity;}scene.fog.density=live.fog;rebuildTrail();}const trailPoints=[];const trailGeo=new T.BufferGeometry();const trailLine=new T.Line(trailGeo,new T.LineBasicMaterial({color:0x8ceaff,transparent:true,opacity:.95,depthTest:false}));trailLine.frustumCulled=false;trailLine.renderOrder=10;const trailRibbon=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({color:0x8ceaff,side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false}));trailRibbon.frustumCulled=false;scene.add(trailRibbon);function rebuildTrail(){trailGeo.setFromPoints(trailPoints);const v=[];for(let i=1;i<trailPoints.length;i++){const a=trailPoints[i-1],b=trailPoints[i],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);if(l<.001||l>8)continue;const x=-dz/l*live.width/2,z=dx/l*live.width/2;v.push(a.x+x,.16,a.z+z,a.x-x,.16,a.z-z,b.x+x,.16,b.z+z,a.x-x,.16,a.z-z,b.x-x,.16,b.z-z,b.x+x,.16,b.z+z)}trailRibbon.geometry.setAttribute('position',new T.Float32BufferAttribute(v,3));}scene.add(trailLine);let trailLast=null;try{const saved=JSON.parse(localStorage.getItem('world-trail-v1')||'[]');for(const p of saved.slice(-1500))if(Array.isArray(p)&&p.length===3&&p.every(Number.isFinite))trailPoints.push(new T.Vector3(...p));rebuildTrail()}catch{};const clock=new T.Clock();renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;if(edgeTurn&&drag)manualLook(edgeTurn*dt*2,0);let x=Number(keys.has('d'))-Number(keys.has('a')),z=Number(keys.has('s'))-Number(keys.has('w'));const v=new T.Vector3(x,0,z);if(v.lengthSq())v.normalize().applyAxisAngle(new T.Vector3(0,1,0),camera.rotation.y).multiplyScalar(dt*4);const candidate=camera.position.clone().add(v);candidate.x=T.MathUtils.clamp(candidate.x,-145,145);candidate.z=T.MathUtils.clamp(candidate.z,-145,145);if(v.lengthSq())for(const axis of ['x','z']){const p=camera.position.clone();p[axis]=candidate[axis];let blocked=false;for(const m of remote.values()){if(!m.userData.solid)continue;const b=new T.Box3().setFromObject(m);b.expandByScalar(.28);if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z&&b.max.y>.2&&b.min.y<1.8){blocked=true;break}}if(!blocked)camera.position[axis]=p[axis];}agent.rotation.y=t*.35;if(lastRevision<0)agent.position.y=2.1+Math.sin(t)*.15;else agent.position.lerp(agentTarget,1-Math.exp(-dt*5));objects.forEach((o,i)=>{o.rotation.y=t*.3+i;o.position.y=1.4+Math.sin(t+i)*.2});for(const m of remote.values()){const q=m.userData.reaction;const active=q&&(q.trigger==='near'?m.position.distanceTo(camera.position)<=q.radius:(m.userData.activeUntil||0)>t);const linked=m.userData.linkEffect;const effect=linked&&linked.until>t?linked.effect:active?q.effect:null;const tapped=(m.userData.tapUntil||0)>t;const f=effect==='pulse'?1+.35*(1+Math.sin(t*7)):tapped?1.2:1;if(m.userData.baseScale)m.scale.fromArray(m.userData.baseScale).multiplyScalar(f);if(m.userData.wave){const d=Math.hypot(m.position.x-camera.position.x,m.position.z-camera.position.z);const w=m.userData.wave;const h=w.height*(.65+.35*Math.sin(t*live.waveSpeed+w.phase))+live.waveResponse*Math.exp(-d*d/18)*Math.sin(t*4-d*1.4);m.scale.y=Math.max(.15,h);m.position.y=m.scale.y/2;m.material.emissiveIntensity=.25+1.5*Math.exp(-d*d/24);}m.material.emissive.copy(m.material.color);m.material.emissiveIntensity=effect==='glow'||tapped?1.8:effect==='pulse'?.7:0;const p=m.userData.motion;if(p)m.rotation.set(...p.base.map((v,i)=>v+p.spin[i]*(t-p.start)));applyBehavior(m,t,dt);updateLabel(m)}stepGravity(dt,t);if(!trailLast||trailLast.distanceTo(camera.position)>.65){const p=new T.Vector3(camera.position.x,.08,camera.position.z);if(trailLast&&trailLast.distanceTo(camera.position)>8){trailPoints.length=0;}trailPoints.push(p);if(trailPoints.length>1500)trailPoints.shift();trailLast=camera.position.clone();rebuildTrail();try{localStorage.setItem('world-trail-v1',JSON.stringify(trailPoints.map(p=>p.toArray())))}catch{}}navTick(dt,t);mapTick(t);renderer.render(scene,camera)});
+window.onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};const live={width:.28,color:'#8ceaff',opacity:.85,enabled:true,waveSpeed:2.2,waveResponse:2.2,fog:.025};const clampLive=(v,d,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;function applyLive(p={}){live.width=clampLive(p.width,.28,.02,4);live.opacity=clampLive(p.opacity,.85,0,1);live.waveSpeed=clampLive(p.waveSpeed,2.2,0,20);live.waveResponse=clampLive(p.waveResponse,2.2,0,10);live.fog=clampLive(p.fog,.025,0,.2);live.color=/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#8ceaff';live.enabled=p.enabled!==false;trailRibbon.visible=trailLine.visible=live.enabled;for(const m of [trailRibbon,trailLine]){m.material.color.set(live.color);m.material.opacity=live.opacity;}scene.fog.density=Math.min(live.fog,.014);rebuildTrail();}const trailPoints=[];const trailGeo=new T.BufferGeometry();const trailLine=new T.Line(trailGeo,new T.LineBasicMaterial({color:0x8ceaff,transparent:true,opacity:.95,depthTest:false}));trailLine.frustumCulled=false;trailLine.renderOrder=10;const trailRibbon=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({color:0x8ceaff,side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false}));trailRibbon.frustumCulled=false;scene.add(trailRibbon);function rebuildTrail(){trailGeo.setFromPoints(trailPoints);const v=[];for(let i=1;i<trailPoints.length;i++){const a=trailPoints[i-1],b=trailPoints[i],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);if(l<.001||l>8)continue;const x=-dz/l*live.width/2,z=dx/l*live.width/2;v.push(a.x+x,.16,a.z+z,a.x-x,.16,a.z-z,b.x+x,.16,b.z+z,a.x-x,.16,a.z-z,b.x-x,.16,b.z-z,b.x+x,.16,b.z+z)}trailRibbon.geometry.setAttribute('position',new T.Float32BufferAttribute(v,3));}scene.add(trailLine);let trailLast=null;try{const saved=JSON.parse(localStorage.getItem('world-trail-v1')||'[]');for(const p of saved.slice(-1500))if(Array.isArray(p)&&p.length===3&&p.every(Number.isFinite))trailPoints.push(new T.Vector3(...p));rebuildTrail()}catch{};const clock=new T.Clock();renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;if(edgeTurn&&drag)manualLook(edgeTurn*dt*2,0);let x=Number(keys.has('d'))-Number(keys.has('a')),z=Number(keys.has('s'))-Number(keys.has('w'));const v=new T.Vector3(x,0,z);if(v.lengthSq())v.normalize().applyAxisAngle(new T.Vector3(0,1,0),camera.rotation.y).multiplyScalar(dt*4);const candidate=camera.position.clone().add(v);candidate.x=T.MathUtils.clamp(candidate.x,-145,145);candidate.z=T.MathUtils.clamp(candidate.z,-145,145);if(v.lengthSq())for(const axis of ['x','z']){const p=camera.position.clone();p[axis]=candidate[axis];let blocked=false;for(const m of remote.values()){if(!m.userData.solid)continue;const b=new T.Box3().setFromObject(m);b.expandByScalar(.28);if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z&&b.max.y>.2&&b.min.y<1.8){blocked=true;break}}if(!blocked)camera.position[axis]=p[axis];}agent.rotation.y=t*.35;if(lastRevision<0)agent.position.y=2.1+Math.sin(t)*.15;else agent.position.lerp(agentTarget,1-Math.exp(-dt*5));objects.forEach((o,i)=>{o.rotation.y=t*.3+i;o.position.y=1.4+Math.sin(t+i)*.2});for(const m of remote.values()){const q=m.userData.reaction;const active=q&&(q.trigger==='near'?m.position.distanceTo(camera.position)<=q.radius:(m.userData.activeUntil||0)>t);const linked=m.userData.linkEffect;const effect=linked&&linked.until>t?linked.effect:active?q.effect:null;const tapped=(m.userData.tapUntil||0)>t;const f=effect==='pulse'?1+.35*(1+Math.sin(t*7)):tapped?1.2:1;if(m.userData.baseScale)m.scale.fromArray(m.userData.baseScale).multiplyScalar(f);if(m.userData.wave){const d=Math.hypot(m.position.x-camera.position.x,m.position.z-camera.position.z);const w=m.userData.wave;const h=w.height*(.65+.35*Math.sin(t*live.waveSpeed+w.phase))+live.waveResponse*Math.exp(-d*d/18)*Math.sin(t*4-d*1.4);m.scale.y=Math.max(.15,h);m.position.y=m.scale.y/2;m.material.emissiveIntensity=.25+1.5*Math.exp(-d*d/24);}m.material.emissive.copy(m.material.color);m.material.emissiveIntensity=effect==='glow'||tapped?1.8:effect==='pulse'?.7:0;const p=m.userData.motion;if(p)m.rotation.set(...p.base.map((v,i)=>v+p.spin[i]*(t-p.start)));applyBehavior(m,t,dt);updateLabel(m)}stepGravity(dt,t);if(!trailLast||trailLast.distanceTo(camera.position)>.65){const p=new T.Vector3(camera.position.x,.08,camera.position.z);if(trailLast&&trailLast.distanceTo(camera.position)>8){trailPoints.length=0;}trailPoints.push(p);if(trailPoints.length>1500)trailPoints.shift();trailLast=camera.position.clone();rebuildTrail();try{localStorage.setItem('world-trail-v1',JSON.stringify(trailPoints.map(p=>p.toArray())))}catch{}}navTick(dt,t);mapTick(t);assetTick(t);renderer.render(scene,camera)});
 
 // Private world synchronization, opt-in session credential.
 // Composable, bounded scene behavior; all values are data, never executable code.
@@ -72,7 +78,7 @@ function updateLabel(m){const sprite=m.userData.labelSprite;if(!sprite)return;sp
 const connect=document.createElement('button');connect.textContent='Подключить мир';connect.style.cssText='position:absolute;right:16px;top:16px';document.body.append(connect);
 connect.onclick=()=>{const v=prompt('Ключ доступа к миру',token);if(v===null)return;token=v.trim();sessionStorage.setItem('world-access',token);lastRevision=-1;sync()};
 const geometries={sphere:()=>new T.SphereGeometry(.5,24,16),box:()=>new T.BoxGeometry(1,1,1),torus:()=>new T.TorusGeometry(.5,.15,12,32),icosahedron:()=>new T.IcosahedronGeometry(.5,1),cone:()=>new T.ConeGeometry(.5,1,24),cylinder:()=>new T.CylinderGeometry(.5,.5,1,24)};
-async function sync(){if(!token||busy||document.hidden)return;busy=true;try{const r=await fetch('/api/world',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok){connect.textContent='Нет связи · '+r.status;return}const s=await r.json();connect.textContent='Мир подключён';if(s.revision===lastRevision)return;memoryRecords=s.knowledge?.records||{};memoryButton.textContent='Архив · '+Object.keys(memoryRecords).length;applyLive(s.effects||{});const ids=new Set(s.objects.map(o=>o.id));for(const [id,m] of remote)if(!ids.has(id)){attachLabel(m,'');scene.remove(m);m.geometry.dispose();m.material.dispose();remote.delete(id)}for(const o of s.objects){let m=remote.get(o.id);if(!m){if(!geometries[o.shape])continue;m=new T.Mesh(geometries[o.shape](),new T.MeshStandardMaterial({color:o.color}));scene.add(m);remote.set(o.id,m)}m.position.fromArray(o.position);m.scale.fromArray(o.scale);m.material.color.set(o.color);m.userData.solid=o.solid===true;m.userData.reaction=o.reaction||null;m.userData.link=o.link||null;m.userData.portal=o.portal||null;m.userData.memory=typeof o.memory==='string'?o.memory:null;m.userData.recordId=typeof o.recordId==='string'?o.recordId:null;attachLabel(m,typeof o.label==='string'?o.label:'');updateLabel(m);m.userData.wave=o.wave||null;m.userData.baseScale=o.scale;m.userData.origin=new T.Vector3(...o.position);m.userData.behavior=o.behavior||null;const base=o.rotation||[0,0,0],spin=o.spin||[0,0,0],signature=JSON.stringify([base,spin]);if(m.userData.motion?.signature!==signature)m.userData.motion={base,spin,signature,start:clock.elapsedTime}}flowerBehaviors();if(!enteredPortal&&requestedPortal){const dest=remote.get(requestedPortal)?.userData.portal;if(Array.isArray(dest)&&dest.length===3&&dest.every(Number.isFinite)){camera.position.fromArray(dest);camera.rotation.set(0,0,0);keys.clear();saveCamera();enteredPortal=true;}}agentTarget.fromArray(s.agent.position);transcript.textContent=s.messages.map(m=>(m.role==='player'?'Ты: ':'Джарвис: ')+m.text).join('\n\n');if(s.messages.length){const m=s.messages.at(-1);document.querySelector('#msg').textContent=(m.role==='player'?'Ты: ':'Джарвис: ')+m.text;if(m.role!=='player'&&lastRevision>=0&&voiceEnabled&&m.at!==lastSpoken){const u=new SpeechSynthesisUtterance(m.text);u.lang='ru-RU';speechSynthesis.speak(u)}lastSpoken=m.at;}lastRevision=s.revision;}catch{connect.textContent='Нет связи'}finally{busy=false}}
+async function sync(){if(!token||busy||document.hidden)return;busy=true;try{const r=await fetch('/api/world',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok){connect.textContent='Нет связи · '+r.status;return}const s=await r.json();connect.textContent='Мир подключён';if(s.revision===lastRevision)return;memoryRecords=s.knowledge?.records||{};memoryButton.textContent='Архив · '+Object.keys(memoryRecords).length;applyLive(s.effects||{});const ids=new Set(s.objects.map(o=>o.id));for(const [id,m] of remote)if(!ids.has(id)){removeVisual(id);attachLabel(m,'');scene.remove(m);m.geometry.dispose();m.material.dispose();remote.delete(id)}for(const o of s.objects){let m=remote.get(o.id);if(!m){if(!geometries[o.shape])continue;m=new T.Mesh(geometries[o.shape](),new T.MeshStandardMaterial({color:o.color}));scene.add(m);remote.set(o.id,m)}m.position.fromArray(o.position);m.scale.fromArray(o.scale);m.material.color.set(o.color);m.userData.solid=o.solid===true;m.userData.reaction=o.reaction||null;m.userData.link=o.link||null;m.userData.portal=o.portal||null;m.userData.assetType=o.assetType||null;m.userData.assetId=o.assetId||null;m.userData.visualSize=o.visualSize||o.scale;m.userData.visualBase=Number.isFinite(o.visualBase)?o.visualBase:o.position[1]-o.scale[1]/2;m.userData.visualOffset=o.visualOffset||[0,0,0];m.userData.visualHide=o.visualHide||[];m.userData.objectId=o.id;m.userData.memory=typeof o.memory==='string'?o.memory:null;m.userData.recordId=typeof o.recordId==='string'?o.recordId:null;attachLabel(m,typeof o.label==='string'?o.label:'');updateLabel(m);m.userData.wave=o.wave||null;m.userData.baseScale=o.scale;m.userData.origin=new T.Vector3(...o.position);m.userData.behavior=o.behavior||null;const base=o.rotation||[0,0,0],spin=o.spin||[0,0,0],signature=JSON.stringify([base,spin]);if(m.userData.motion?.signature!==signature)m.userData.motion={base,spin,signature,start:clock.elapsedTime}}refreshVisualRefs();flowerBehaviors();if(!enteredPortal&&requestedPortal){const dest=remote.get(requestedPortal)?.userData.portal;if(Array.isArray(dest)&&dest.length===3&&dest.every(Number.isFinite)){camera.position.fromArray(dest);camera.rotation.set(0,0,0);keys.clear();saveCamera();enteredPortal=true;}}agentTarget.fromArray(s.agent.position);transcript.textContent=s.messages.map(m=>(m.role==='player'?'Ты: ':'Джарвис: ')+m.text).join('\n\n');if(s.messages.length){const m=s.messages.at(-1);document.querySelector('#msg').textContent=(m.role==='player'?'Ты: ':'Джарвис: ')+m.text;if(m.role!=='player'&&lastRevision>=0&&voiceEnabled&&m.at!==lastSpoken){const u=new SpeechSynthesisUtterance(m.text);u.lang='ru-RU';speechSynthesis.speak(u)}lastSpoken=m.at;}lastRevision=s.revision;}catch{connect.textContent='Нет связи'}finally{busy=false}}
 let voiceEnabled=false,lastSpoken=null;
 const voice=document.createElement('button');voice.textContent='Голос: выкл';voice.style.cssText='position:absolute;right:16px;top:72px';document.body.append(voice);
 voice.onclick=()=>{if(!('speechSynthesis' in window)){voice.textContent='Голос недоступен';return}voiceEnabled=!voiceEnabled;voice.textContent=voiceEnabled?'Голос: вкл':'Голос: выкл';if(!voiceEnabled)speechSynthesis.cancel();else{const u=new SpeechSynthesisUtterance('Голос подключён');u.lang='ru-RU';speechSynthesis.speak(u)}};
@@ -119,7 +125,7 @@ function navDraw(path){const ribbon=[],arrows=[];let walked=0,next=2.4;
  while(next<=walked+d){const t=next-walked,x=a.x+ux*t,z=a.z+uz*t;arrows.push(x+ux*.55,.28,z+uz*.55,x-ux*.35+nx*.5,.28,z-uz*.35+nz*.5,x-ux*.35-nx*.5,.28,z-uz*.35-nz*.5);next+=3.2}walked+=d}
  for(const [m,v] of [[navRibbon,ribbon],[navChevrons,arrows]]){m.geometry.dispose();m.geometry=new T.BufferGeometry();m.geometry.setAttribute('position',new T.Float32BufferAttribute(v,3));m.geometry.computeBoundingSphere();}
 }
-function navTick(dt,t){if(!navOn||!memoryOverlay.hidden||!atlas.hidden)return;
+function navTick(dt,t){if(!navOn||!memoryOverlay.hidden||!atlas.hidden||!appearanceOverlay.hidden)return;
  const entrance=remote.get('mp-entry'),core=remote.get('mp-core'),dest=entrance?.userData.portal;
  if(!Array.isArray(dest)||!core){navStatus.textContent=lastRevision<0?'Подключи мир прежним ключом':'Чертоги ещё не синхронизированы';navTarget=null;navAuto=false;navRefreshUI();return}
  const entry=new T.Vector3(...dest),goal=new T.Vector3(core.position.x,1.7,core.position.z+4.5);
@@ -182,7 +188,7 @@ function openMemoryIndex(){showMemory();memoryCurrent=null;memoryTrail=[];memory
 }
 function exportMemory(r){const payload={...r,exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=r.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 function openMemory(id,push=true){if(!Object.hasOwn(memoryRecords,id))return;const r=memoryRecords[id];if(push&&memoryCurrent&&memoryCurrent!==id)memoryTrail.push(memoryCurrent);memoryCurrent=id;showMemory();memoryBack.hidden=false;memoryContent.replaceChildren();memoryContent.append(el('p',r.category+' · обновлено '+(r.updated||'—'),'meta'),el('h1',r.title),el('p',r.summary));
- const tools=el('div',undefined,'tools');const ex=el('button','Экспорт записи JSON');ex.onclick=()=>exportMemory(memoryRecords[id]);tools.append(ex);const located=[...remote.values()].find(m=>m.userData.recordId===id);if(located){const go=el('button','Показать предмет в мире');go.onclick=()=>{closeMemory();const p=located.position;const offsets=[[0,3.4],[0,-3.4],[3.4,0],[-3.4,0],[0,4.8]];const obs=navObstacles();const spot=offsets.map(([dx,dz])=>[p.x+dx,p.z+dz]).find(([x,z])=>!obs.some(b=>x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2));if(spot){camera.position.set(spot[0],1.7,spot[1]);camera.lookAt(p);saveCamera();}};tools.append(go)}memoryContent.append(tools);
+ const tools=el('div',undefined,'tools');const modelObject=[...remote.values()].find(m=>m.userData.recordId===id&&m.userData.assetType);if(modelObject){const style=el('button','Вид предмета');style.onclick=()=>{closeMemory();openObjectAppearance(modelObject)};tools.append(style)}const ex=el('button','Экспорт записи JSON');ex.onclick=()=>exportMemory(memoryRecords[id]);tools.append(ex);const located=[...remote.values()].find(m=>m.userData.recordId===id);if(located){const go=el('button','Показать предмет в мире');go.onclick=()=>{closeMemory();const p=located.position;const offsets=[[0,3.4],[0,-3.4],[3.4,0],[-3.4,0],[0,4.8]];const obs=navObstacles();const spot=offsets.map(([dx,dz])=>[p.x+dx,p.z+dz]).find(([x,z])=>!obs.some(b=>x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2));if(spot){camera.position.set(spot[0],1.7,spot[1]);camera.lookAt(p);saveCamera();}};tools.append(go)}memoryContent.append(tools);
  for(const s of r.sections||[]){memoryContent.append(el('h2',s.title),el('p',s.body))}
  if(r.links?.length){memoryContent.append(el('h2','Источники и рабочие ссылки'));for(const l of r.links){try{const u=new URL(l.url);if(u.protocol!=='https:')continue;const a=el('a',l.label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';memoryContent.append(a)}catch{}}}
  memoryContent.append(el('h2','Происхождение материала'),el('p',r.provenance||'Не указано','meta'));
@@ -234,6 +240,300 @@ function listAtlas(){al.replaceChildren();for(const b of tabs.children)b.style.b
  const reset=el('button','К центральной площади');reset.onclick=()=>{mapDestination=null;navOn=true;navDone=false;navAuto=false;navFrom=null;navStage=0;navPoints=[];navDraw([]);navRefreshUI();closeAtlas()};al.append(reset);const items=all.filter(m=>atlasMode==='world'?m.type!=='record':atlasMode==='district'?m.x>=-93&&m.x<=-27&&m.z>=-98&&m.z<=-33:Math.hypot(m.x-camera.position.x,m.z-camera.position.z)<26);al.append(el('p','Метки · '+items.length));for(const m of items.sort((a,b)=>Math.hypot(a.x-camera.position.x,a.z-camera.position.z)-Math.hypot(b.x-camera.position.x,b.z-camera.position.z))){const b=el('button',(m.type==='portal'?'◇ ':m.type==='record'?'● ':'▪ ')+m.name);if(m.id===selected)b.style.borderColor='#f5ce65';b.onclick=()=>{selected=m.id;listAtlas();drawMap(ac,atlasMode,all,true)};al.append(b)}}
 ac.onclick=e=>{const r=ac.getBoundingClientRect(),x=(e.clientX-r.left)*ac.width/r.width,y=(e.clientY-r.top)*ac.height/r.height;let best=null,dist=25;for(const m of hits){const d=Math.hypot(x-m.x,y-m.y);if(d<dist){best=m;dist=d}}if(best){selected=best.id;listAtlas();drawMap(ac,atlasMode,markers(),true)}};
 function mapTick(t){if(t-mapStamp<.15)return;mapStamp=t;const ms=markers();const nearby=ms.filter(m=>Math.hypot(m.x-camera.position.x,m.z-camera.position.z)<9).sort((a,b)=>Math.hypot(a.x-camera.position.x,a.z-camera.position.z)-Math.hypot(b.x-camera.position.x,b.z-camera.position.z));drawMap(mc,'near',ms);const label=nearby.length?'Рядом: '+nearby[0].name:'Карта мира · нажми';if(ml.textContent!==label)ml.textContent=label;if(!atlas.hidden){resizeAtlas();drawMap(ac,atlasMode,ms,true);if(mapRev!==lastRevision){mapRev=lastRevision;listAtlas()}}}
+
+const ASSETS = [
+  {
+    "id": "k-chair",
+    "type": "chair",
+    "title": "Классический стул",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/chair.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-cushion",
+    "type": "chair",
+    "title": "Мягкий стул",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/chairCushion.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-deskchair",
+    "type": "chair",
+    "title": "Офисный стул",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/chairDesk.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-modern",
+    "type": "chair",
+    "title": "Современный мягкий",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/chairModernCushion.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-frame",
+    "type": "chair",
+    "title": "На металлической раме",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/chairModernFrameCushion.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-round",
+    "type": "chair",
+    "title": "Округлый стул",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/chairRounded.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "q-chair",
+    "type": "chair",
+    "title": "Синий стул",
+    "provider": "Quaternius",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/chair_blue.glb",
+    "source": "https://poly.pizza/m/UfKvrZBK6C"
+  },
+  {
+    "id": "q-armchair",
+    "type": "chair",
+    "title": "Кресло",
+    "provider": "Quaternius",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/armchair.glb",
+    "source": "https://poly.pizza/m/X9msj0gtb5"
+  },
+  {
+    "id": "k-desk",
+    "type": "desk",
+    "title": "Рабочий стол",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/desk.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-corner",
+    "type": "desk",
+    "title": "Угловой стол",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/deskCorner.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "q-desk",
+    "type": "desk",
+    "title": "Стол Kenney",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/desk.glb",
+    "source": "https://poly.pizza/m/6PbVkqPzEU"
+  },
+  {
+    "id": "q-desk-alt",
+    "type": "desk",
+    "title": "Письменный стол",
+    "provider": "CreativeTrio",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/desk_alt.glb",
+    "source": "https://poly.pizza/m/YJyJam67hJ"
+  },
+  {
+    "id": "k-shelf-open",
+    "type": "shelf",
+    "title": "Открытый стеллаж",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/bookcaseOpen.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-shelf-closed",
+    "type": "shelf",
+    "title": "Закрытый стеллаж",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/bookcaseClosed.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-shelf-wide",
+    "type": "shelf",
+    "title": "Широкий шкаф",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/bookcaseClosedWide.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "q-shelf",
+    "type": "shelf",
+    "title": "Книжный шкаф",
+    "provider": "Quaternius",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/bookcase.glb",
+    "source": "https://poly.pizza/m/tACDGJ4CGW"
+  },
+  {
+    "id": "k-books",
+    "type": "book",
+    "title": "Книги",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/books.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-screen",
+    "type": "computer",
+    "title": "Монитор",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/computerScreen.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-keyboard",
+    "type": "keyboard",
+    "title": "Клавиатура",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/computerKeyboard.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-mouse",
+    "type": "keyboard",
+    "title": "Мышь",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/computerMouse.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "q-plant",
+    "type": "plant",
+    "title": "Монстера",
+    "provider": "Quaternius",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/plant_monstera.glb",
+    "source": "https://poly.pizza/m/bfLOqIV5uP"
+  },
+  {
+    "id": "q-couch",
+    "type": "sofa",
+    "title": "Диван",
+    "provider": "Quaternius",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/couch.glb",
+    "source": "https://poly.pizza/m/mWgQ94zhDZ"
+  },
+  {
+    "id": "k-bench",
+    "type": "sofa",
+    "title": "Мягкая скамья",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/benchCushion.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "k-bench-plain",
+    "type": "sofa",
+    "title": "Скамья",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/bench.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "q-lamp",
+    "type": "lamp",
+    "title": "Торшер",
+    "provider": "CreativeTrio",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/floor_lamp.glb",
+    "source": "https://poly.pizza/m/1nKtMmYxLT"
+  },
+  {
+    "id": "q-rug",
+    "type": "rug",
+    "title": "Круглый ковёр",
+    "provider": "Quaternius",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/sorryhumans/roost/main/web/public/models/office/rug_round.glb",
+    "source": "https://poly.pizza/m/ZYBzMHnSbM"
+  },
+  {
+    "id": "k-coffee",
+    "type": "coffee",
+    "title": "Кофемашина",
+    "provider": "Kenney",
+    "license": "CC0",
+    "url": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/furniture/kitchenCoffeeMachine.glb",
+    "source": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+    "id": "ph-ArmChair_01",
+    "type": "chair",
+    "title": "Викторианское кресло",
+    "provider": "Poly Haven",
+    "license": "CC0",
+    "poly": "ArmChair_01",
+    "source": "https://polyhaven.com/a/ArmChair_01",
+    "thumb": "https://cdn.polyhaven.com/asset_img/thumbs/ArmChair_01.png?width=256&height=256"
+  }
+];
+const assetById = id => ASSETS.find(a=>a.id===id);
+
+/* Model catalog / renderer: the semantic mesh is never replaced in the state. */
+const visualModels=new Map(),assetTemplates=new Map(),assetErrors=new Map(),inflight=new Set();let lastAssetTick=-100,loaderPromise=null,previewGeneration=0,previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null,previewFrame=0,selectedObject=null,pendingAsset=null;
+const types={chair:'Стулья и кресла',desk:'Столы',shelf:'Шкафы и стеллажи',book:'Книги',computer:'Мониторы',keyboard:'Периферия',plant:'Растения',sofa:'Диваны и скамьи',lamp:'Светильники',rug:'Ковры',coffee:'Кофемашины'};
+function visualRoots(){return [...visualModels.values()].map(v=>v.root)}
+function proxyHidden(m,hidden){if(!m)return;m.material.colorWrite=!hidden;m.material.depthWrite=!hidden;m.userData.hiddenProxy=hidden;}
+function removeVisual(id){const v=visualModels.get(id);if(!v)return;scene.remove(v.root);visualModels.delete(id);const m=remote.get(id);proxyHidden(m,false);for(const h of v.hidden)proxyHidden(remote.get(h),false)}
+function refreshVisualRefs(){for(const [id,v] of visualModels){const m=remote.get(id);if(!m||m.userData.assetId!==v.assetId)removeVisual(id)}}
+async function getLoader(){if(!loaderPromise)loaderPromise=import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js').then(mod=>new mod.GLTFLoader()).catch(e=>{loaderPromise=null;throw e});return loaderPromise}
+async function assetUrl(a){if(a.url)return a.url;if(a.poly){const response=await fetch('https://api.polyhaven.com/files/'+encodeURIComponent(a.poly),{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Poly Haven '+response.status);const files=await response.json();const gltf=files.gltf||files.glTF;const versions=Object.keys(gltf||{}).sort((a,b)=>parseInt(a)-parseInt(b));for(const v of versions){const f=gltf[v];const u=f?.gltf?.url||f?.url;if(typeof u==='string'&&u.startsWith('https://dl.polyhaven.org/'))return u;}throw Error('Нет glTF')}throw Error('Нет модели')}
+async function template(id){const a=assetById(id);if(!a)throw Error('Модель не найдена');if(!assetTemplates.has(id)){const p=(async()=>{const loader=await getLoader();const url=await assetUrl(a);const g=await loader.loadAsync(url);const model=g.scene;model.updateMatrixWorld(true);const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3());if(box.isEmpty()||!Number.isFinite(size.length())||size.length()<.0001)throw Error('Пустая модель');return {model,box,size}})().catch(e=>{assetTemplates.delete(id);throw e});assetTemplates.set(id,p)}return assetTemplates.get(id)}
+function fitModel(data,dims){const model=data.model.clone(true),root=new T.Group();const size=data.size,box=data.box,center=box.getCenter(new T.Vector3());const sx=dims[0]/Math.max(size.x,.00001),sy=dims[1]/Math.max(size.y,.00001),sz=dims[2]/Math.max(size.z,.00001);const scale=Math.min(sx,sy,sz);model.scale.multiplyScalar(scale);model.position.add(new T.Vector3(-center.x*scale,-box.min.y*scale,-center.z*scale));root.add(model);return root}
+async function putVisual(id,m){const a=m.userData.assetId;if(!a||inflight.has(id)||assetErrors.get(a)>clock.elapsedTime)return;inflight.add(id);try{const data=await template(a);if(remote.get(id)!==m||m.userData.assetId!==a)return;removeVisual(id);const root=fitModel(data,m.userData.visualSize),off=m.userData.visualOffset;root.position.set(m.position.x+off[0],m.userData.visualBase+off[1],m.position.z+off[2]);root.rotation.y=m.rotation.y;root.userData.ownerId=id;root.traverse(n=>{n.userData.ownerId=id});scene.add(root);const hidden=m.userData.visualHide.slice();visualModels.set(id,{root,assetId:a,hidden});proxyHidden(m,true);for(const h of hidden)proxyHidden(remote.get(h),true)}catch(e){assetErrors.set(a,clock.elapsedTime+35);console.warn('Asset',a,e?.message)}finally{inflight.delete(id)}}
+function assetTick(t){if(t-lastAssetTick<.45)return;lastAssetTick=t;const candidates=[...remote.entries()].filter(([id,m])=>m.userData.assetId&&!visualModels.has(id)&&!inflight.has(id)&&!(assetErrors.get(m.userData.assetId)>t)&&Math.hypot(m.position.x-camera.position.x,m.position.z-camera.position.z)<48).sort((a,b)=>a[1].position.distanceTo(camera.position)-b[1].position.distanceTo(camera.position));for(const [id,m] of candidates.slice(0,Math.max(0,3-inflight.size)))putVisual(id,m)}
+const appearanceCSS=el('style');appearanceCSS.textContent=`
+#appearanceOverlay[hidden]{display:none!important}#appearanceOverlay{position:fixed;inset:0;z-index:110;background:#0b1019ed;display:flex;align-items:center;justify-content:center;padding:10px;touch-action:pan-y}
+#appearancePanel{width:min(900px,100%);max-height:calc(100dvh - 20px);overflow:auto;touch-action:pan-y;border:1px solid #7a8c99;background:#182431;border-radius:15px;padding:14px;color:#f0f5f8}
+#appearancePanel button{font-size:13px;padding:9px;touch-action:manipulation;background:#293b4a;border-color:#7d929f}#appearancePanel a{color:#b8dcff}
+#appearanceHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}#appearanceLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#appearancePreview{height:240px;background:#8492a0;border-radius:9px;overflow:hidden;touch-action:none}#appearancePreview canvas{width:100%;height:100%;touch-action:none}
+#appearanceList{max-height:52dvh;overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px}
+#appearanceList button{text-align:left;min-height:60px}#appearanceList button.selected{border-color:#f6ca75;background:#514630}#appearanceList small{display:block;margin-top:4px}
+#appearanceActions{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}#appearanceStatus{min-height:1.5em;color:#cee1ef;font-size:12px}#appearanceFilters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+@media(max-width:600px){#appearanceLayout{grid-template-columns:1fr}#appearancePreview{height:180px}#appearanceList{max-height:32dvh}}
+@media(max-height:480px){#appearancePreview{height:150px}#appearanceList{max-height:36dvh}}
+`;document.head.append(appearanceCSS);
+const appearanceOverlay=el('div');appearanceOverlay.id='appearanceOverlay';appearanceOverlay.hidden=true;appearanceOverlay.setAttribute('role','dialog');document.body.append(appearanceOverlay);
+const appearancePanel=el('section');appearancePanel.id='appearancePanel';appearanceOverlay.append(appearancePanel);const appHead=el('div');appHead.id='appearanceHeader';const appTitle=el('strong','Вид предмета');const appClose=el('button','Закрыть ×');appHead.append(appTitle,appClose);appearancePanel.append(appHead);
+const appInfo=el('p');appearancePanel.append(appInfo);const appFilters=el('div');appFilters.id='appearanceFilters';appearancePanel.append(appFilters);const appLayout=el('div');appLayout.id='appearanceLayout';appearancePanel.append(appLayout);const appList=el('div');appList.id='appearanceList';appLayout.append(appList);const appRight=el('div');appLayout.append(appRight);const appPreview=el('div');appPreview.id='appearancePreview';appRight.append(appPreview);const appStatus=el('p');appStatus.id='appearanceStatus';appRight.append(appStatus);const appSource=el('a','Источник модели');appSource.target='_blank';appSource.rel='noopener noreferrer';appRight.append(appSource);const appActions=el('div');appActions.id='appearanceActions';const appApply=el('button','Применить вид'),appData=el('button','Открыть содержимое');appActions.append(appApply,appData);appearancePanel.append(appActions);let appProvider='Все',previewReady=false,appBusy=false;
+function cleanupPreview(){previewGeneration++;cancelAnimationFrame(previewFrame);if(previewRenderer){previewRenderer.dispose();previewRenderer.forceContextLoss();previewRenderer=null}previewScene=null;previewModel=null;appPreview.replaceChildren()}
+function closeAppearance(){appearanceOverlay.hidden=true;cleanupPreview();keys.clear();resetLook();mouseLast=null}
+appClose.onclick=closeAppearance;appearanceOverlay.onclick=e=>{if(e.target===appearanceOverlay)closeAppearance()};appearanceOverlay.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closeAppearance()});
+function openObjectAppearance(m){if(!m?.userData.assetType)return;selectedObject=m;pendingAsset=m.userData.assetId;appProvider='Все';appearanceOverlay.hidden=false;keys.clear();resetLook();navAuto=false;navRefreshUI();if(document.pointerLockElement)document.exitPointerLock?.();appTitle.textContent='Вид · '+(types[m.userData.assetType]||m.userData.assetType);appInfo.textContent=(m.userData.label||types[m.userData.assetType])+' — при смене модели содержимое, координаты и назначение сохраняются.';appData.hidden=!m.userData.recordId;drawAppearance();previewAsset(pendingAsset)}
+function drawAppearance(){const list=ASSETS.filter(a=>a.type===selectedObject.userData.assetType);appFilters.replaceChildren();for(const p of ['Все',...new Set(list.map(a=>a.provider))]){const b=el('button',p);b.style.borderColor=p===appProvider?'#f6ca75':'#7d929f';b.onclick=()=>{appProvider=p;drawAppearance()};appFilters.append(b)}appList.replaceChildren();for(const a of list.filter(a=>appProvider==='Все'||a.provider===appProvider)){const b=el('button',undefined,a.id===pendingAsset?'selected':'');b.append(el('strong',a.title),el('small',a.provider+' · '+a.license));b.onclick=()=>{pendingAsset=a.id;drawAppearance();previewAsset(a.id)};appList.append(b)}const original=el('button','Исходный вид');original.className=pendingAsset===null?'selected':'';original.onclick=()=>{pendingAsset=null;drawAppearance();previewAsset(null)};appList.append(original)}
+async function previewAsset(id){cleanupPreview();const g=previewGeneration;previewReady=false;appApply.disabled=true;appSource.hidden=!id;const a=assetById(id);if(!id){appStatus.textContent='Исходная геометрия';previewReady=true;appApply.disabled=appBusy;return}if(!a){appStatus.textContent='Модель не найдена';return}appSource.href=a.source;appStatus.textContent='Загрузка 3D-модели…';try{const data=await template(id);if(g!==previewGeneration||appearanceOverlay.hidden)return;const rr=new T.WebGLRenderer({antialias:true,alpha:false});previewRenderer=rr;rr.setPixelRatio(Math.min(devicePixelRatio||1,1.5));rr.setSize(Math.max(140,appPreview.clientWidth),Math.max(100,appPreview.clientHeight));rr.setClearColor(0x8492a0);rr.outputColorSpace=T.SRGBColorSpace;rr.toneMapping=T.ACESFilmicToneMapping;appPreview.append(rr.domElement);previewScene=new T.Scene();previewScene.add(new T.HemisphereLight(0xffffff,0x847260,3));const l=new T.DirectionalLight(0xffefd5,3);l.position.set(3,5,4);previewScene.add(l);previewModel=fitModel(data,[1.7,1.7,1.7]);previewScene.add(previewModel);previewCamera=new T.PerspectiveCamera(35,appPreview.clientWidth/Math.max(100,appPreview.clientHeight),.01,50);previewCamera.position.set(3,2.2,3.7);previewCamera.lookAt(0,.7,0);const frame=()=>{if(g!==previewGeneration||!previewRenderer)return;previewModel.rotation.y+=.008;previewRenderer.render(previewScene,previewCamera);previewFrame=requestAnimationFrame(frame)};frame();previewReady=true;appApply.disabled=appBusy;appStatus.textContent='3D-превью · '+a.provider+' · '+a.license}catch(e){if(g!==previewGeneration)return;appStatus.textContent='Модель не загрузилась. Выбери другой вариант или повтори.';appApply.disabled=true}}
+appData.onclick=()=>{const id=selectedObject?.userData.recordId;if(id){closeAppearance();openMemory(id)}};
+appApply.onclick=async()=>{if(!selectedObject||appBusy||!previewReady||!token)return;const id=selectedObject.userData.objectId,assetId=pendingAsset;appBusy=true;appApply.disabled=true;appStatus.textContent='Сохранение…';try{let revision=lastRevision;let saved=false;for(let i=0;i<3;i++){const r=await fetch('/api/world',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({type:'appearance',revision,id,assetId}),signal:AbortSignal.timeout(15000)});if(r.ok){saved=true;break}if(r.status!==409)throw Error('HTTP '+r.status);const f=await fetch('/api/world',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(12000)});if(!f.ok)throw Error('HTTP '+f.status);revision=(await f.json()).revision}if(!saved)throw Error('Конфликт ревизии');if(remote.has(id)){removeVisual(id);remote.get(id).userData.assetId=assetId;if(assetId)putVisual(id,remote.get(id))}lastRevision=-1;sync();appStatus.textContent='Вид сохранён';closeAppearance()}catch(e){appStatus.textContent='Не подтверждено: '+e.message}finally{appBusy=false;appApply.disabled=!previewReady}};
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(sync,5000);sync();
 </script></html>
